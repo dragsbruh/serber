@@ -7,6 +7,13 @@ services:
       - ./data:/data
 
     environment:
+      # required config
       - ADDR=:8080
-      - JSON_DIR=/data/categories # directory containing category directories with json files in it
-      - IMAGES_DIR=/data/static # directory where image files /$PREFIX/files/.... will be served from
+      - JSON_DIR=/data/categories
+
+      # optional configs:
+      # - IMAGES_DIR=/data/resources # if unset, resources are not served
+      - DEFAULT_COUNT=15
+      - MAX_COUNT=30
+
+      # see readme for more information
