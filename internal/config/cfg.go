@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"strconv"
 	"time"
 
@@ -19,6 +20,11 @@ type Cfg struct {
 	MaxCount       uint64
 	DefaultCount   uint64
 	ApiPrefix      string
+
+	FilePaths struct {
+		JsonDir   string
+		ImagesDir string
+	}
 }
 
 func Load() (*Cfg, error) {
@@ -78,6 +84,17 @@ func Load() (*Cfg, error) {
 		pathPrefix = "/v1/"
 	}
 
+	jsonDir, err = filepath.Abs(jsonDir)
+	if err != nil {
+		return nil, fmt.Errorf("get jsondir abspath: %w", err)
+	}
+	if imagesDir != nil {
+		imagesDirStr, err = filepath.Abs(imagesDirStr)
+		if err != nil {
+			return nil, fmt.Errorf("get imagesdir abspath: %w", err)
+		}
+	}
+
 	return &Cfg{
 		Addr:           addr,
 		JsonFS:         os.DirFS(jsonDir),
@@ -87,5 +104,12 @@ func Load() (*Cfg, error) {
 		MaxCount:       maxCount,
 		DefaultCount:   defaultCount,
 		ApiPrefix:      pathPrefix,
+		FilePaths: struct {
+			JsonDir   string
+			ImagesDir string
+		}{
+			JsonDir:   jsonDir,
+			ImagesDir: imagesDirStr,
+		},
 	}, nil
 }

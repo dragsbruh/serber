@@ -52,15 +52,22 @@ func main() {
 	eg.Go(func() error {
 		<-ctx.Done()
 
-		log.Warn().Msg("shutting down")
-
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cancel()
 
+		log.Warn().Msg("shutting down")
 		if err := server.Shutdown(shutdownCtx); err != nil {
-			log.Error().Err(err).Msg("shutdown error")
+			return fmt.Errorf("shutdown error: %w", err)
 		}
 
+		return nil
+	})
+
+	eg.Go(func() error {
+		log.Info().Msg("starting file watcher")
+		if err := storage.Daemon(ctx); err != nil {
+			return fmt.Errorf("storage daemon error: %w", err)
+		}
 		return nil
 	})
 
