@@ -32,7 +32,7 @@ func ApiRouter(cfg *config.Cfg, storage *storage.Storage) http.Handler {
 		json.NewEncoder(w).Encode(storage.FetchCategories())
 	})
 
-	r.HandleFunc("GET /c/{category}", func(w http.ResponseWriter, r *http.Request) {
+	r.HandleFunc("GET /{category}", func(w http.ResponseWriter, r *http.Request) {
 		nStr := r.URL.Query().Get("n")
 		n := cfg.DefaultCount
 

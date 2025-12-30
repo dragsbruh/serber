@@ -33,9 +33,11 @@ simple server for image/artwork/etc APIs where a post object can be represented 
 ### api endpoints
 
 - `GET /api/v1/`:
+
   **returns:** map of categories with total number of items in them
 
-- `GET /api/v1/c/{category}?n={N}`:
+- `GET /api/v1/{category}?n={N}`:
+
   **where:**
   - `category` is name of category
   - `1` <= `N` <= `$MAX_COUNT`, if not provided `N` = `$DEFAULT_COUNT`
@@ -44,12 +46,14 @@ simple server for image/artwork/etc APIs where a post object can be represented 
   **returns:** array of `N` random `post` objects in `category`
 
 - `GET /api/v1/res/{id}`:
+
   **where:**
   - `id` is `post.id` of the `post` object to get the image of
 
   **returns:** first image in post's resource subdirectory.
 
 - `GET /api/v1/res/{id}/{N}`:
+
   **where:**
   - `id` is `post.id` of the `post` object to get the image of
   - `N` is zero-based index of file in post's resource directory.
@@ -57,6 +61,8 @@ simple server for image/artwork/etc APIs where a post object can be represented 
   **returns:** `N`th image in post's resource subdirectory.
 
 **notes:**
+
+- category name cannot be `res` for obvious reasons above. it will be silently ignored.
 
 - if server catches a user error status code it will return `error` object:
 
