@@ -65,7 +65,7 @@ func main() {
 
 	eg.Go(func() error {
 		log.Info().Msg("starting file watcher")
-		if err := storage.Daemon(ctx); err != nil {
+		if err := storage.WatchDaemon(ctx); err != nil {
 			return fmt.Errorf("storage daemon error: %w", err)
 		}
 		return nil

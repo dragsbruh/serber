@@ -24,7 +24,7 @@ type Cfg struct {
 	MaxCount       uint64
 	DefaultCount   uint64
 
-	FilePaths
+	FilePaths FilePaths
 }
 
 func Load() (*Cfg, error) {
