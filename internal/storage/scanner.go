@@ -60,6 +60,10 @@ func (d *Storage) ScanResources(category string) (map[string][]string, error) {
 			return nil, fmt.Errorf("read entries for %s/%s: %w", category, postID, err)
 		}
 
+		if len(fileEntries) == 0 {
+			continue
+		}
+
 		for _, entry := range fileEntries {
 			files[postID] = append(files[postID], filepath.Join(category, postID, entry.Name()))
 		}
@@ -83,9 +87,12 @@ func (d *Storage) ScanAllCategories() (map[string][]Post, error) {
 
 		name := entry.Name()
 		items, err := d.ScanCategory(name)
-
 		if err != nil {
 			return nil, fmt.Errorf("scan category %s: %w", name, err)
+		}
+
+		if len(items) == 0 {
+			continue
 		}
 
 		categories[name] = items
