@@ -1,0 +1,12 @@
+services:
+  serber:
+    image: ghcr.io/dragsbruh/serber:latest
+    restart: unless-stopped
+
+    volumes:
+      - ./data:/data
+
+    environment:
+      - ADDR=:8080
+      - JSON_DIR=/data/categories # directory containing category directories with json files in it
+      - IMAGES_DIR=/data/static # directory where image files /$PREFIX/files/.... will be served from

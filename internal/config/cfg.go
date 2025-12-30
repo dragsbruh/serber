@@ -11,20 +11,20 @@ import (
 	"github.com/joho/godotenv"
 )
 
+type FilePaths struct {
+	JsonDir   string
+	ImagesDir string
+}
+
 type Cfg struct {
 	Addr           string
 	JsonFS         fs.FS
 	ImagesFS       fs.FS
 	ReloadInterval time.Duration
-	RedirectURL    string
 	MaxCount       uint64
 	DefaultCount   uint64
-	ApiPrefix      string
 
-	FilePaths struct {
-		JsonDir   string
-		ImagesDir string
-	}
+	FilePaths
 }
 
 func Load() (*Cfg, error) {
@@ -56,11 +56,6 @@ func Load() (*Cfg, error) {
 		}
 	}
 
-	redirectUrl, ok := os.LookupEnv("REDIRECT_URL")
-	if !ok {
-		redirectUrl = "https://github.com/dragsbruh/serber"
-	}
-
 	maxCount := uint64(30)
 	maxCountStr, ok := os.LookupEnv("MAX_COUNT")
 	if ok {
@@ -79,11 +74,6 @@ func Load() (*Cfg, error) {
 		}
 	}
 
-	pathPrefix, ok := os.LookupEnv("PATH_PREFIX")
-	if !ok {
-		pathPrefix = "/v1/"
-	}
-
 	jsonDir, err = filepath.Abs(jsonDir)
 	if err != nil {
 		return nil, fmt.Errorf("get jsondir abspath: %w", err)
@@ -100,14 +90,9 @@ func Load() (*Cfg, error) {
 		JsonFS:         os.DirFS(jsonDir),
 		ImagesFS:       imagesDir,
 		ReloadInterval: reloadInterval,
-		RedirectURL:    redirectUrl,
 		MaxCount:       maxCount,
 		DefaultCount:   defaultCount,
-		ApiPrefix:      pathPrefix,
-		FilePaths: struct {
-			JsonDir   string
-			ImagesDir string
-		}{
+		FilePaths: FilePaths{
 			JsonDir:   jsonDir,
 			ImagesDir: imagesDirStr,
 		},
