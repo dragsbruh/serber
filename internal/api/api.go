@@ -60,37 +60,36 @@ func ApiRouter(cfg *config.Cfg, storage *storage.Storage) http.Handler {
 	})
 
 	r.HandleFunc("GET /res/{id}", func(w http.ResponseWriter, r *http.Request) {
-		idStr := r.PathValue("id")
-
-		path, ok := storage.FetchResourcePath(idStr, 0)
-		if !ok {
-			writeErr(w, http.StatusNotFound, "resource not found")
-			return
-		}
-
-		http.ServeFileFS(w, r, cfg.ImagesFS, path)
+		resourceFunc(w, r, cfg, storage, r.PathValue("id"), uint(0))
 	})
 
 	r.HandleFunc("GET /res/{id}/{index}", func(w http.ResponseWriter, r *http.Request) {
-		idStr := r.PathValue("id")
 		indexStr := r.PathValue("index")
-
 		index, err := strconv.ParseUint(indexStr, 10, 64)
 		if err != nil {
 			writeErr(w, http.StatusBadRequest, "invalid index number")
 			return
 		}
 
-		path, ok := storage.FetchResourcePath(idStr, uint(index))
-		if !ok {
-			writeErr(w, http.StatusNotFound, "resource not found")
-			return
-		}
-
-		http.ServeFileFS(w, r, cfg.ImagesFS, path)
+		resourceFunc(w, r, cfg, storage, r.PathValue("id"), uint(index))
 	})
 
 	return r
+}
+
+func resourceFunc(w http.ResponseWriter, r *http.Request, cfg *config.Cfg, storage *storage.Storage, postID string, index uint) {
+	if cfg.ImagesFS == nil {
+		writeErr(w, http.StatusForbidden, "this server does not serve resources")
+		return
+	}
+
+	path, ok := storage.FetchResourcePath(postID, uint(index))
+	if !ok {
+		writeErr(w, http.StatusNotFound, "resource not found")
+		return
+	}
+
+	http.ServeFileFS(w, r, cfg.ImagesFS, path)
 }
 
 func writeErr(w http.ResponseWriter, status int, message string) {

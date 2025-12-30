@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
-	"time"
 
 	"github.com/joho/godotenv"
 )
@@ -17,12 +16,11 @@ type FilePaths struct {
 }
 
 type Cfg struct {
-	Addr           string
-	JsonFS         fs.FS
-	ImagesFS       fs.FS
-	ReloadInterval time.Duration
-	MaxCount       uint64
-	DefaultCount   uint64
+	Addr         string
+	JsonFS       fs.FS
+	ImagesFS     fs.FS
+	MaxCount     uint64
+	DefaultCount uint64
 
 	FilePaths FilePaths
 }
@@ -45,15 +43,6 @@ func Load() (*Cfg, error) {
 	imagesDirStr, ok := os.LookupEnv("IMAGES_DIR")
 	if ok {
 		imagesDir = os.DirFS(imagesDirStr)
-	}
-
-	reloadInterval := time.Minute * 30
-	reloadIntervalStr, ok := os.LookupEnv("RELOAD_INTERVAL")
-	if ok {
-		reloadInterval, err = time.ParseDuration(reloadIntervalStr)
-		if err != nil {
-			return nil, fmt.Errorf("invalid reload interval: %w", err)
-		}
 	}
 
 	maxCount := uint64(30)
@@ -86,12 +75,11 @@ func Load() (*Cfg, error) {
 	}
 
 	return &Cfg{
-		Addr:           addr,
-		JsonFS:         os.DirFS(jsonDir),
-		ImagesFS:       imagesDir,
-		ReloadInterval: reloadInterval,
-		MaxCount:       maxCount,
-		DefaultCount:   defaultCount,
+		Addr:         addr,
+		JsonFS:       os.DirFS(jsonDir),
+		ImagesFS:     imagesDir,
+		MaxCount:     maxCount,
+		DefaultCount: defaultCount,
 		FilePaths: FilePaths{
 			JsonDir:   jsonDir,
 			ImagesDir: imagesDirStr,
