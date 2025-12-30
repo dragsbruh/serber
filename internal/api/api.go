@@ -34,7 +34,7 @@ func ApiRouter(cfg *config.Cfg, storage *storage.Storage) http.Handler {
 		if nStr != "" {
 			var err error
 			n, err = strconv.ParseUint(nStr, 10, 64)
-			if err != nil {
+			if err != nil || n == 0 {
 				writeErr(w, http.StatusBadRequest, "invalid count `n`")
 				return
 			}
